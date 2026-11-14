@@ -1,3 +1,5 @@
+;;; init.el --- Emacs initialization -*- lexical-binding: nil; -*-
+
 (require 'package)
 
 ;; Add melpa to package provider list

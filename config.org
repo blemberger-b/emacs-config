@@ -10,6 +10,24 @@ Clone into the =.emacs.d= folder created by Emacs
 #+END_SRC
 When Emacs is opened, it will download the specified packages (with their dependencies) and
 apply the customizations from *init.el* and this file.  
+* Lisp binding mode
+Declare the existing dynamic-binding mode explicitly. Keep this as the first
+Emacs Lisp block so the generated =config.el= retains its file-local declaration.
+#+begin_src emacs-lisp
+  ;;; config.el --- Generated configuration -*- lexical-binding: nil; -*-
+#+end_src
+* Native compilation on macOS
+The bundled GCC in this Emacs build infers an invalid macOS 18.0 deployment
+target on newer macOS releases. Set the native compiler's target explicitly to
+macOS 11.0, the minimum supported by this ARM Emacs build. This affects only
+Emacs native compilation, not the environment used by other build tools.
+Keep this block before package configuration so native trampolines also use it.
+#+begin_src emacs-lisp
+  (when (and (eq system-type 'darwin)
+             (native-comp-available-p))
+    (require 'comp)
+    (add-to-list 'native-comp-driver-options "-mmacosx-version-min=11.0"))
+#+end_src
 * Custom Packages & Modes
 These packages here and elsewhere are installed via [[https://github.com/jwiegley/use-package][use-package]]. From time to time, you should check
 for updates using the command =M-x package-list-packages=, which will tell you which packages have
@@ -591,6 +609,19 @@ Keybindings only enabled in =org-mode= buffers:
             "My org-mode toggles"
             ("l" org-toggle-link-display "toggle hyperlinks"))
     "C-b" 'org-table-blank-field)
+#+end_src
+** File locking with MS One Drive Problems
+The lockfiles that Emacs creates in the working directory causes One Drive to try to synchronize it. Turn lockfiles
+off for any file located under my local OneDrive mount.
+#+begin_src emacs-lisp
+  (defun my-disable-onedrive-lockfiles ()
+    (when (and buffer-file-name
+               (string-prefix-p
+                (expand-file-name "~/Library/CloudStorage/OneDrive-Bayer/")
+                buffer-file-name))
+      (setq-local create-lockfiles nil)))
+
+  (add-hook 'find-file-hook #'my-disable-onedrive-lockfiles)
 #+end_src
 * Modal Editing
 ** God Mode
@@ -1400,13 +1431,14 @@ still close.
             (message "Compilation failed: Errors found."))))
 #+end_src
 * Language Server Protocol Servers
-Use built-in emacs [[https://joaotavora.github.io/eglot/][eglot]] package for managing programming language features. 
+Use built-in emacs [[https://joaotavora.github.io/eglot/][eglot]] package for managing programming language features.
+Load it on demand instead of during initialization to avoid the observed macOS
+font crash when Eglot loads during startup.
 #+begin_src emacs-lisp
-  (require 'eglot)
-  ;; Map super-r to eglot-rename to rename all symbols in buffer
-  (general-def eglot-mode-map
-    "s-r" 'eglot-rename
-    "s-f" 'eglot-format-buffer)
+  (with-eval-after-load 'eglot
+    (general-def eglot-mode-map
+      "s-r" 'eglot-rename
+      "s-f" 'eglot-format-buffer))
 #+end_src
 * PHP
 Use =php-mode= for =.php= files.        
