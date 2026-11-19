@@ -610,19 +610,6 @@ Keybindings only enabled in =org-mode= buffers:
             ("l" org-toggle-link-display "toggle hyperlinks"))
     "C-b" 'org-table-blank-field)
 #+end_src
-** File locking with MS One Drive Problems
-The lockfiles that Emacs creates in the working directory causes One Drive to try to synchronize it. Turn lockfiles
-off for any file located under my local OneDrive mount.
-#+begin_src emacs-lisp
-  (defun my-disable-onedrive-lockfiles ()
-    (when (and buffer-file-name
-               (string-prefix-p
-                (expand-file-name "~/Library/CloudStorage/OneDrive-Bayer/")
-                buffer-file-name))
-      (setq-local create-lockfiles nil)))
-
-  (add-hook 'find-file-hook #'my-disable-onedrive-lockfiles)
-#+end_src
 * Modal Editing
 ** God Mode
 Provides a modal editing mode that adheres to the Emacs keybindings as close as possible. See
