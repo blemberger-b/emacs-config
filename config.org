@@ -298,6 +298,13 @@ The initial Emacs frame in GUI mode will open as a maximized window.
 #+BEGIN_SRC emacs-lisp
   (setq auto-save-default nil)
 #+END_SRC
+** Turn on auto-revert mode globally
+This mode causes emacs buffers to revert to file changes made on disk outside of emacs automatically. It works
+around a bug introduced by MS One Drive where filestamps of modified files get modified in the background by
+One Drive /after/ a save. For those files, you will see a "Reverting buffer 'X'" message on the Message line.
+#+begin_src emacs-lisp
+  (global-auto-revert-mode 1)
+#+end_src
 ** Backup files go in a dedicated directory
 Emacs can automatically create backup files. This tells Emacs to put all backups in
 ~/.emacs.d/backups. More info [[http://www.gnu.org/software/emacs/manual/html_node/elisp/Backup-Files.html][here]].
