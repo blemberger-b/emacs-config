@@ -150,6 +150,50 @@ associates =*.puml= files with =puml-mode=.
   (use-package urlenc
     :pin melpa)
 #+end_src
+** HTTP requests with Verb
+[[https://github.com/federicotdn/verb][Verb]] is enabled automatically for =.http= files, without changing ordinary Org buffers.
+These files use Org headings and Verb's request syntax, not the REST Client =.http= format.
+For example:
+#+begin_example
+  * Get IP address :verb:
+  GET https://api.ipify.org?format=json
+  Accept: application/json
+#+end_example
+Place point on the heading and use =C-c C-r C-r= to send the request and display the response.
+Use =#+FILETAGS: :verb:= at the top of a file to tag all headings instead.
+For production TCC requests, use =Authorization: Bearer {{(bsl/production-tcc-token)}}=
+to prompt for the shared token without embedding it in the request file. Use =C-c C-r C-p=
+to clear the cached token.
+#+begin_src emacs-lisp
+  (use-package verb
+    :commands
+    (verb-mode)
+    :mode ("\\.http\\'" . bsl/verb-http-mode)
+    :init
+    (defun bsl/production-tcc-token ()
+      "Prompt for the production TCC token and cache it for 1 hour."
+      (require 'password-cache)
+      (let ((key "production-tcc-jwt"))
+        (or (password-read-from-cache key)
+            (let ((token (read-passwd "TCC JWT token: ")))
+              (when password-cache
+                (let ((password-cache-expiry 3600))
+                  (password-cache-add key token)))
+              token))))
+    (defun bsl/clear-production-tcc-token ()
+      "Clear the cached production TCC token."
+      (interactive)
+      (require 'password-cache)
+      (password-cache-remove "production-tcc-jwt")
+      (message "Cleared cached production TCC token"))
+    (define-derived-mode bsl/verb-http-mode org-mode "Verb HTTP"
+      "Edit Verb HTTP requests in an Org buffer."
+      (verb-mode 1))
+    :config
+    (define-key bsl/verb-http-mode-map (kbd "C-c C-r") (copy-keymap verb-command-map))
+    (define-key bsl/verb-http-mode-map (kbd "C-c C-r C-p")
+                #'bsl/clear-production-tcc-token))
+#+end_src
 ** Presentation Mode
 This minor mode allows increasing/decreasing the font size in /all/ buffers. It can be run
 on-demand: =M-x presentation-mode=. See [[https://github.com/zonuexe/emacs-presentation-mode][here]].
