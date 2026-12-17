@@ -62,7 +62,7 @@
          typescript-mode urlenc use-package which-key yaml-mode))
  '(pdf-view-midnight-colors '("#b2b2b2" . "#292b2e"))
  '(safe-local-variable-values
-   '((eval setq-local org-blank-before-new-entry '((heading) (plain-list-item . auto))))))
+   '((url-proxy-services ("https" . "127.0.0.1:3128")) (eval setq-local org-blank-before-new-entry '((heading) (plain-list-item . auto))))))
 
 (custom-set-faces
  ;; custom-set-faces was added by Custom.
