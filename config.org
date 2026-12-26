@@ -520,6 +520,11 @@ These settings apply to =org-agenda= views.
 #+begin_src emacs-lisp
   (general-define-key "M-`" 'org-agenda-list)
 #+end_src
+*** Default time span for =org-agenda-list=
+Set the default time span to 1 day:
+#+begin_src emacs-lisp
+  (customize-set-variable 'org-agenda-span 'day)
+#+end_src
 *** Start =org-mode= with agenda logging.
 #+begin_src emacs-lisp
   (setq org-agenda-start-with-log-mode t)
